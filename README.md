@@ -35,6 +35,28 @@ no database, no auth, no telemetry.
   tracked until someone resolves it; manual logging too
 - **Unit File** — everything about one unit in a single view: defects,
   trackers, history, mileage, inspections, PDFs
+- **Fleet Dashboard** (PIN-protected) — a third tab alongside Service
+  Record and BIT. Read-only roll-up for whoever answers for the fleet:
+  BIT compliance, open-defect aging, overdue PM, monthly throughput by
+  tech. Updates live as other techs' work syncs in, and exports to CSV.
+  Behind the admin PIN because per-tech throughput isn't something to
+  leave one click away on a shared shop terminal
+
+### Workflow tools
+- **Equipment Manager** (PIN-protected) — add/edit/delete the master
+  equipment list; changes sync to everyone through the shared folder
+- **Parts List** — parts by job, with CSV import/export
+- **Service History** — searchable log of every record ever saved
+- **Mileage Tracking** — per-unit mileage entries, auto-logged when
+  records are saved
+- **Past Records** — browse saved PDFs by month
+- **Upload Scan** — for techs who'd rather hand-write and photograph;
+  the app names and files the picture automatically
+- **In-app updates** — new builds are published to the shared folder and
+  offered on next launch
+- **Restore from backup** (PIN-protected) — roll the shared data files
+  back to any of the last 30 daily snapshots
+- **Dark mode** — toggle in toolbar; print output is always white-paper
 
 ### Behind the scenes
 - Shared JSON data with atomic writes (safe on sync services)
