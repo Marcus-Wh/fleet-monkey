@@ -673,11 +673,11 @@ ipcMain.handle('restore-backup', (_evt, payload) => {
 // ── Auto-update ──────────────────────────────────────────────────────────────
 // Update channel is the same OneDrive folder used for equipment + PDFs.
 // Publishing a new build (for NSIS-installed clients):
-//   1. Drop the new "SF Service Record Setup <version>.exe" into
+//   1. Drop the new "Fleet Monkey Setup <version>.exe" into
 //      <SharePoint>/installers/
 //   2. Edit <SharePoint>/app-version.json:
 //        { "version": "1.2.1",
-//          "installer": "installers/SF Service Record Setup 1.2.1.exe",
+//          "installer": "installers/Fleet Monkey Setup 0.1.0.exe",
 //          "notes": "...", "mandatory": false }
 // On launch the app reads its own package.json version, compares against the
 // manifest, and (if newer) prompts via a modal. Install Now copies the
