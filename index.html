@@ -978,7 +978,10 @@
 
 <script>
 // ── Static equipment fallback ─────────────────────────────────────────────
-const EQUIPMENT_ASSETS_STATIC = ["101 Ford F-150 Pickup","102 Ford F-250 Utility Truck","103 Chevrolet Silverado 2500","104 Ford F-550 Bucket Truck","105 Freightliner Dump Truck","201 Flatbed Trailer","202 Equipment Trailer","301 Air Compressor","302 Generator","303 Light Tower"];
+// Deliberately empty: a fresh install shows no equipment until someone adds
+// it in Tools → Equipment. Sample units would be indistinguishable from real
+// ones once records start getting filed against them.
+const EQUIPMENT_ASSETS_STATIC = [];
 
 let equipmentDB = [];
 let equipEditIdx = -1;
@@ -1019,6 +1022,15 @@ function score(a, q) {
   return 0;
 }
 
+// Hint under the picker. A fresh install has no equipment at all, which is a
+// different situation from a search that found nothing — saying "no match"
+// before anything exists to match reads like the app is broken.
+function equipHint() {
+  return equipmentDB.length
+    ? 'Type a unit number, make, or description.'
+    : 'No equipment yet — add units in Tools → Equipment, or just type a unit number.';
+}
+
 function renderPickerResults(q) {
   const prev = visibleMatches[activeIdx] ? visibleMatches[activeIdx].code : null;
   visibleMatches = equipmentDB.map(a => ({a, s:score(a,q)})).filter(x => x.s > 0)
@@ -1026,7 +1038,9 @@ function renderPickerResults(q) {
   activeIdx = visibleMatches.length ? Math.max(0, visibleMatches.findIndex(a => a.code === prev)) : -1;
   equipResults.innerHTML = '';
   if (!visibleMatches.length) {
-    equipResults.innerHTML = '<div class="equipment-empty">No match — you can still type a custom unit number.</div>';
+    equipResults.innerHTML = '<div class="equipment-empty">' + escHtml(equipmentDB.length
+      ? 'No match — you can still type a custom unit number.'
+      : equipHint()) + '</div>';
     equipResults.hidden = false; return;
   }
   visibleMatches.forEach((a, i) => {
@@ -1069,7 +1083,7 @@ function pickAsset(a) {
 }
 
 equipInput.addEventListener('focus', () => { renderPickerResults(equipInput.value.trim()); equipClear.style.display = equipInput.value ? 'block':'none'; });
-equipInput.addEventListener('input', () => { const q = equipInput.value.trim(); equipClear.style.display = q?'block':'none'; renderPickerResults(q); if (!q) equipMeta.textContent='Type a unit number, make, or description.'; });
+equipInput.addEventListener('input', () => { const q = equipInput.value.trim(); equipClear.style.display = q?'block':'none'; renderPickerResults(q); if (!q) equipMeta.textContent=equipHint(); });
 equipInput.addEventListener('keydown', e => {
   if (equipResults.hidden) return;
   if (e.key==='ArrowDown')  { e.preventDefault(); if (visibleMatches.length) { activeIdx=(activeIdx+1)%visibleMatches.length; renderPickerResults(equipInput.value.trim()); } }
@@ -1077,7 +1091,7 @@ equipInput.addEventListener('keydown', e => {
   else if (e.key==='Enter')     { if (activeIdx>=0 && visibleMatches[activeIdx]) { e.preventDefault(); pickAsset(visibleMatches[activeIdx]); } }
   else if (e.key==='Escape')    { equipResults.hidden=true; }
 });
-equipClear.addEventListener('click', () => { equipInput.value=''; equipClear.style.display='none'; equipResults.hidden=true; equipMeta.textContent='Type a unit number, make, or description.'; equipInput.focus(); });
+equipClear.addEventListener('click', () => { equipInput.value=''; equipClear.style.display='none'; equipResults.hidden=true; equipMeta.textContent=equipHint(); equipInput.focus(); });
 document.addEventListener('click', e => { if (!document.getElementById('equipment-picker').contains(e.target)) equipResults.hidden=true; });
 
 // ── Tools dropdown menu ───────────────────────────────────────────────────
@@ -1243,7 +1257,7 @@ async function clearForm(skipConfirm) {
   document.querySelectorAll('textarea').forEach(el => { el.value=''; autoExpand(el); });
   clearSignature();
   equipResults.hidden=true; equipClear.style.display='none';
-  equipMeta.textContent='Type a unit number, make, or description.';
+  equipMeta.textContent=equipHint();
   setDefaults();
 }
 function setDefaults() {
@@ -2945,6 +2959,7 @@ async function initFleet() {
 window.addEventListener('DOMContentLoaded', async () => {
   loadTheme();
   await loadEquipmentDB();
+  equipMeta.textContent = equipHint(); // the markup default assumes equipment exists
   restoreDraft();
   setDefaults();
   syncStatus();

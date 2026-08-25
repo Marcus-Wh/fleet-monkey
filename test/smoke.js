@@ -22,8 +22,22 @@ app.whenReady().then(async () => {
       const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
 
       // ── Service record tab boots ──
-      assert('equipment DB loaded', equipmentDB.length > 5);
+      assert('equipment DB loaded', Array.isArray(equipmentDB));
       assert('date defaulted', !!document.getElementById('date').value);
+
+      // A fresh install ships no equipment at all. The picker has to onboard
+      // in that state, not report that nothing matched.
+      {
+        const saved = equipmentDB.slice();
+        equipmentDB.length = 0;
+        assert('empty DB gives the first-run hint', equipHint().includes('No equipment yet'));
+        renderPickerResults('');
+        const shown = document.getElementById('equipment-results').textContent;
+        assert('empty DB onboards instead of claiming no match',
+          shown.includes('Tools') && !shown.includes('No match'));
+        equipmentDB.push(...saved);
+        assert('stocked DB gives the search hint', !equipmentDB.length || equipHint().includes('Type a unit number'));
+      }
 
       // ── BIT tab ──
       showTab('bit');
