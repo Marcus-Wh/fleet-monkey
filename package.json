@@ -1,6 +1,6 @@
 {
   "name": "fleet-monkey",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fleet Monkey — fleet maintenance, inspections, and service records",
   "main": "main.js",
   "scripts": {
